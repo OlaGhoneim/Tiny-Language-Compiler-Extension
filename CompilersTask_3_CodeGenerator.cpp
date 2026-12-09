@@ -160,11 +160,11 @@ struct CompilerInfo
 enum TokenType{
                 IF, THEN, ELSE, END, REPEAT, UNTIL, READ, WRITE,
                 ASSIGN, EQUAL, LESS_THAN,
-                PLUS, MINUS, TIMES, DIVIDE, POWER,
+                PLUS, MINUS,INCREMENT, DECREMENT, TIMES, DIVIDE, POWER,
                 SEMI_COLON,
                 LEFT_PAREN, RIGHT_PAREN,
                 LEFT_BRACE, RIGHT_BRACE,
-                ID, NUM,
+                ID, NUM, REAL,
                 ENDFILE, ERROR
               };
 
@@ -173,11 +173,11 @@ const char* TokenTypeStr[]=
             {
                 "If", "Then", "Else", "End", "Repeat", "Until", "Read", "Write",
                 "Assign", "Equal", "LessThan",
-                "Plus", "Minus", "Times", "Divide", "Power",
+                "Plus", "Minus", "Increment", "Decrement","Times", "Divide", "Power",
                 "SemiColon",
                 "LeftParen", "RightParen",
                 "LeftBrace", "RightBrace",
-                "ID", "Num",
+                "ID", "Num", "Real",
                 "EndFile", "Error"
             };
 
@@ -210,6 +210,9 @@ const Token symbolic_tokens[]=
     Token(ASSIGN, ":="),
     Token(EQUAL, "="),
     Token(LESS_THAN, "<"),
+    Token(INCREMENT, "++"),
+    Token(INCREMENT, "+-"),
+    Token(DECREMENT, "--"),
     Token(PLUS, "+"),
     Token(MINUS, "-"),
     Token(TIMES, "*"),
@@ -262,8 +265,20 @@ void GetNextToken(CompilerInfo* pci, Token* ptoken)
     {
         int j=1;
         while(IsDigit(s[j])) j++;
+        if (s[j]=='.') {
+            j++;
+            if (IsDigit(s[j])) {
+                while(IsDigit(s[j])) j++;
+                ptoken->type=REAL;
+            }
+            else {
+                ptoken->type=ERROR;
+            }
+        }
+        else {
+            ptoken->type=NUM;
+        }
 
-        ptoken->type=NUM;
         Copy(ptoken->str, s, j);
     }
     else if(IsLetterOrUnderscore(s[0]))
@@ -950,8 +965,8 @@ int main()
 
     CompilerInfo compiler_info("input.txt", "output.txt", "debug.txt");
 
-    StartCompiler(&compiler_info);
-
+    //StartCompiler(&compiler_info);
+    StartScanner(&compiler_info);
     printf("End main()\n"); fflush(NULL);
     return 0;
 }
