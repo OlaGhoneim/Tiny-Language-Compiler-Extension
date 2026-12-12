@@ -314,11 +314,12 @@ void GetNextToken(CompilerInfo* pci, Token* ptoken)
 // assignstmt -> identifier := expr
 // readstmt -> read identifier
 // writestmt -> write expr
-// expr -> mathexpr [ (<|=) mathexpr ]
+// expr -> powexpr [ (<|=) powexpr ]
+// powexpr -> mathexpr {(++|--|+-) mathexpr}   left associative 
 // mathexpr -> term { (+|-) term }    left associative
 // term -> factor { (*|/) factor }    left associative
 // factor -> newexpr { ^ newexpr }    right associative
-// newexpr -> ( mathexpr ) | number | identifier
+// newexpr -> ( powexpr ) | number | identifier
 
 enum NodeKind{
                 IF_NODE, REPEAT_NODE, ASSIGN_NODE, READ_NODE, WRITE_NODE,
@@ -372,9 +373,9 @@ void Match(CompilerInfo* pci, ParseInfo* ppi, TokenType expected_token_type)
     fprintf(pci->debug_file.file, "[%d] %s (%s)\n", pci->in_file.cur_line_num, ppi->next_token.str, TokenTypeStr[ppi->next_token.type]); fflush(pci->debug_file.file);
 }
 
-TreeNode* MathExpr(CompilerInfo*, ParseInfo*);
+TreeNode* PowExpr(CompilerInfo*, ParseInfo*);
 
-// newexpr -> ( mathexpr ) | number | identifier
+// newexpr -> ( powexpr ) | number | identifier
 TreeNode* NewExpr(CompilerInfo* pci, ParseInfo* ppi)
 {
     pci->debug_file.Out("Start NewExpr");
@@ -408,7 +409,7 @@ TreeNode* NewExpr(CompilerInfo* pci, ParseInfo* ppi)
     if(ppi->next_token.type==LEFT_PAREN)
     {
         Match(pci, ppi, LEFT_PAREN);
-        TreeNode* tree=MathExpr(pci, ppi);
+        TreeNode* tree=PowExpr(pci, ppi);
         Match(pci, ppi, RIGHT_PAREN);
 
         pci->debug_file.Out("End NewExpr");
@@ -492,12 +493,34 @@ TreeNode* MathExpr(CompilerInfo* pci, ParseInfo* ppi)
     return tree;
 }
 
-// expr -> mathexpr [ (<|=) mathexpr ]
+// powexpr -> mathexpr {(++|--|+-) mathexpr}
+TreeNode* PowExpr(CompilerInfo* pci, ParseInfo* ppi)
+{
+    pci->debug_file.Out("Start PowExpr"); 
+    TreeNode* tree = MathExpr(pci, ppi); 
+    while(ppi-> next_token.type == INCREMENT || ppi->next_token.type == DECREMENT)
+    {
+        TreeNode* new_tree= new TreeNode; 
+        new_tree->node_kind = OPER_NODE; 
+        new_tree->oper = ppi->next_token.type; 
+        new_tree->line_num = pci->in_file.cur_line_num; 
+        
+        new_tree->child[0] = tree; 
+        Match(pci, ppi, ppi->next_token.type); 
+        new_tree->child[1] = MathExpr(pci, ppi); 
+        
+        tree = new_tree; 
+    }
+    pci->debug_file.Out("End PowExpr"); 
+    return tree; 
+}
+
+// expr -> powexpr [ (<|=) powexpr ]
 TreeNode* Expr(CompilerInfo* pci, ParseInfo* ppi)
 {
     pci->debug_file.Out("Start Expr");
 
-    TreeNode* tree=MathExpr(pci, ppi);
+    TreeNode* tree=PowExpr(pci, ppi);
 
     if(ppi->next_token.type==EQUAL || ppi->next_token.type==LESS_THAN)
     {
@@ -508,7 +531,7 @@ TreeNode* Expr(CompilerInfo* pci, ParseInfo* ppi)
 
         new_tree->child[0]=tree;
         Match(pci, ppi, ppi->next_token.type);
-        new_tree->child[1]=MathExpr(pci, ppi);
+        new_tree->child[1]=PowExpr(pci, ppi);
 
         pci->debug_file.Out("End Expr");
         return new_tree;
