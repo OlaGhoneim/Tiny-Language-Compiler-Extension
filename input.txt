@@ -1,6 +1,10 @@
+a := 5;
+b := 2;
 x := 3.5;
-a++b;
-a--10;
-a+-b;
-a - b
-y := 3.
+read n;
+write n;
+write a++b;
+write a--10;
+write a+-b;
+write a - b;
+write x ++ 1.5
