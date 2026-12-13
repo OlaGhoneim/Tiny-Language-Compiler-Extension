@@ -851,8 +851,19 @@ struct SymbolTable {
     }
 };
 
+bool has_type_error = false;
+
+void TypeError(int line_num, const char *msg, const char *name = "") {
+    printf("ERROR line %d: %s %s\n", line_num, msg, name);
+    has_type_error = true;
+}
+
+// A variable's type is fixed by its first occurrence: a Real first assignment
+// makes it Real, anything else keeps Insert()'s default of Integer.
+// A VOID expression type means its error was already reported.
 void Analyze(TreeNode *node, SymbolTable *symbol_table) {
     int i;
+    bool first_assign = node->node_kind == ASSIGN_NODE && !symbol_table->Find(node->id);
 
     if (node->node_kind == ID_NODE || node->node_kind == READ_NODE || node->node_kind == ASSIGN_NODE)
         symbol_table->Insert(node->id, node->line_num);
@@ -860,30 +871,29 @@ void Analyze(TreeNode *node, SymbolTable *symbol_table) {
     for (i = 0; i < MAX_CHILDREN; i++) if (node->child[i]) Analyze(node->child[i], symbol_table);
 
     if (node->node_kind == OPER_NODE) {
+        ExprDataType left = node->child[0]->expr_data_type, right = node->child[1]->expr_data_type;
+        if (left != right && left != VOID && right != VOID)
+            TypeError(node->line_num, "Integer and Real mixed by operator", TokenTypeStr[node->oper]);
+
         if (node->oper == EQUAL || node->oper == LESS_THAN) node->expr_data_type = BOOLEAN;
-        else if (node->child[0]->expr_data_type == REAL_TYPE || node->child[1]->expr_data_type == REAL_TYPE)
-            node->expr_data_type = REAL_TYPE;
-        else node->expr_data_type = INTEGER;
+        else node->expr_data_type = left == right ? left : VOID;
     } else if (node->node_kind == ID_NODE) node->expr_data_type = symbol_table->GetType(node->id);
 
-    if (node->node_kind == ASSIGN_NODE && node->child[0]->expr_data_type == REAL_TYPE)
-        symbol_table->SetType(node->id, REAL_TYPE);
+    if (node->node_kind == ASSIGN_NODE) {
+        ExprDataType value = node->child[0]->expr_data_type;
+        if (first_assign && value == REAL_TYPE) symbol_table->SetType(node->id, REAL_TYPE);
 
-    if (node->node_kind == OPER_NODE) {
-        if ((node->child[0]->expr_data_type != INTEGER && node->child[0]->expr_data_type != REAL_TYPE) ||
-            (node->child[1]->expr_data_type != INTEGER && node->child[1]->expr_data_type != REAL_TYPE))
-            printf("ERROR Operator applied to non-numbers\n");
+        if (value == BOOLEAN)
+            TypeError(node->line_num, "cannot assign a Boolean to variable", node->id);
+        else if (value == REAL_TYPE && symbol_table->GetType(node->id) == INTEGER)
+            TypeError(node->line_num, "cannot assign a Real to Integer variable", node->id);
     }
     if (node->node_kind == IF_NODE && node->child[0]->expr_data_type != BOOLEAN)
-        printf("ERROR If test must be BOOLEAN\n");
+        TypeError(node->line_num, "If test must be Boolean");
     if (node->node_kind == REPEAT_NODE && node->child[1]->expr_data_type != BOOLEAN)
-        printf("ERROR Repeat test must be BOOLEAN\n");
-    if (node->node_kind == WRITE_NODE && node->child[0]->expr_data_type != INTEGER &&
-        node->child[0]->expr_data_type != REAL_TYPE)
-        printf("ERROR Write works only for INTEGER or REAL\n");
-    if (node->node_kind == ASSIGN_NODE && node->child[0]->expr_data_type != INTEGER &&
-        node->child[0]->expr_data_type != REAL_TYPE)
-        printf("ERROR Assign works only for INTEGER or REAL\n");
+        TypeError(node->child[1]->line_num, "Repeat test must be Boolean");
+    if (node->node_kind == WRITE_NODE && node->child[0]->expr_data_type == BOOLEAN)
+        TypeError(node->line_num, "Write works only for Integer or Real");
 
     if (node->sibling) Analyze(node->sibling, symbol_table);
 }
@@ -910,6 +920,8 @@ double Evaluate(TreeNode *node, SymbolTable *symbol_table, double *variables) {
     if (node->oper == LESS_THAN) return a < b;
     if (node->oper == PLUS) return a + b;
     if (node->oper == MINUS) return a - b;
+    if (node->oper == INCREMENT) return (a + b) * (a + b);
+    if (node->oper == DECREMENT) return (a - b) * (a - b);
     if (node->oper == TIMES) return a * b;
     if (node->oper == DIVIDE) {
         if (node->expr_data_type == INTEGER) return (int) a / (int) b;
@@ -934,8 +946,15 @@ void RunProgram(TreeNode *node, SymbolTable *symbol_table, double *variables) {
         variables[symbol_table->Find(node->id)->memloc] = v;
     }
     if (node->node_kind == READ_NODE) {
+        VariableInfo *vi = symbol_table->Find(node->id);
+        char str[64] = "", *end;
         printf("Enter %s: ", node->id);
-        scanf("%lf", &variables[symbol_table->Find(node->id)->memloc]);
+        scanf("%63s", str);
+        variables[vi->memloc] = vi->data_type == INTEGER ? strtol(str, &end, 10) : strtod(str, &end);
+        if (end == str || *end) {
+            printf("ERROR line %d: %s expects %s input\n", node->line_num, vi->name, ExprDataTypeStr[vi->data_type]);
+            exit(1);
+        }
     }
     if (node->node_kind == WRITE_NODE) {
         double v = Evaluate(node->child[0], symbol_table, variables);
@@ -977,7 +996,7 @@ void StartCompiler(CompilerInfo *pci) {
     fflush(NULL);
 
     printf("Run Program:\n");
-    RunProgram(syntax_tree, &symbol_table);
+    if (!has_type_error) RunProgram(syntax_tree, &symbol_table);
     printf("---------------------------------\n");
     fflush(NULL);
 
@@ -1007,8 +1026,8 @@ int main() {
 
     CompilerInfo compiler_info("input.txt", "output.txt", "debug.txt");
 
-    //StartCompiler(&compiler_info);
-    StartScanner(&compiler_info);
+    StartCompiler(&compiler_info);
+    //StartScanner(&compiler_info);
     printf("End main()\n");
     fflush(NULL);
     return 0;
