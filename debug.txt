@@ -1,0 +1,270 @@
+Start StmtSeq
+Start Stmt
+Start AssignStmt
+Start Match
+[1] := (Assign)
+Start Match
+[1] 5 (Num)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[1] ; (SemiColon)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End AssignStmt
+End Stmt
+Start Match
+[2] b (ID)
+Start Stmt
+Start AssignStmt
+Start Match
+[2] := (Assign)
+Start Match
+[2] 2 (Num)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[2] ; (SemiColon)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End AssignStmt
+End Stmt
+Start Match
+[3] x (ID)
+Start Stmt
+Start AssignStmt
+Start Match
+[3] := (Assign)
+Start Match
+[3] 3.5 (Real)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[3] ; (SemiColon)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End AssignStmt
+End Stmt
+Start Match
+[4] read (Read)
+Start Stmt
+Start ReadStmt
+Start Match
+[4] n (ID)
+Start Match
+[4] ; (SemiColon)
+End ReadStmt
+End Stmt
+Start Match
+[5] write (Write)
+Start Stmt
+Start WriteStmt
+Start Match
+[5] n (ID)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[5] ; (SemiColon)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End WriteStmt
+End Stmt
+Start Match
+[6] write (Write)
+Start Stmt
+Start WriteStmt
+Start Match
+[6] a (ID)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[6] ++ (Increment)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+Start Match
+[6] b (ID)
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[6] ; (SemiColon)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End WriteStmt
+End Stmt
+Start Match
+[7] write (Write)
+Start Stmt
+Start WriteStmt
+Start Match
+[7] a (ID)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[7] -- (Decrement)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+Start Match
+[7] 10 (Num)
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[7] ; (SemiColon)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End WriteStmt
+End Stmt
+Start Match
+[8] write (Write)
+Start Stmt
+Start WriteStmt
+Start Match
+[8] a (ID)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[8] +- (Minus)
+End NewExpr
+End Factor
+End Term
+Start Match
+[8] b (ID)
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[8] ; (SemiColon)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End WriteStmt
+End Stmt
+Start Match
+[9] write (Write)
+Start Stmt
+Start WriteStmt
+Start Match
+[9] a (ID)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[9] - (Minus)
+End NewExpr
+End Factor
+End Term
+Start Match
+[9] b (ID)
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[9] ; (SemiColon)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End WriteStmt
+End Stmt
+Start Match
+[10] write (Write)
+Start Stmt
+Start WriteStmt
+Start Match
+[10] x (ID)
+Start Expr
+Start PowExpr
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[10] ++ (Increment)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+Start Match
+[10] 1.5 (Real)
+Start MathExpr
+Start Term
+Start Factor
+Start NewExpr
+Start Match
+[10]  (EndFile)
+End NewExpr
+End Factor
+End Term
+End MathExpr
+End PowExpr
+End Expr
+End WriteStmt
+End Stmt
+End StmtSeq

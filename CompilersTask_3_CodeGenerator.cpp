@@ -227,7 +227,7 @@ const Token symbolic_tokens[] =
                 Token(EQUAL, "="),
                 Token(LESS_THAN, "<"),
                 Token(INCREMENT, "++"),
-                Token(INCREMENT, "+-"),
+                Token(MINUS, "+-"),
                 Token(DECREMENT, "--"),
                 Token(PLUS, "+"),
                 Token(MINUS, "-"),
